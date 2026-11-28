@@ -28,18 +28,21 @@ public final class HIDDiscovery {
     }
 }
 public final class NativeHIDTransport: HIDTransport {
+    public enum Cadence { case staticControl, realtime }
     private let entry: HIDEntry
-    private var lastWrite: Date?
+    private let interval: TimeInterval
+    private var lastWrite: TimeInterval?
     private let lock = NSLock()
-    public init(entry: HIDEntry) throws {
+    public init(entry: HIDEntry, cadence: Cadence = .staticControl) throws {
         guard entry.identity.compatible, entry.outputSize == 64 else { throw AuraError.unsupported }
         self.entry = entry
+        interval = cadence == .realtime ? 0.1 : 0.5
     }
     public func sendLightingReport(_ bytes: [UInt8]) throws {
         lock.lock(); defer { lock.unlock() }
         try validate(bytes)
-        if let lastWrite, Date().timeIntervalSince(lastWrite) < 0.5 { throw AuraError.hid("Rate limited: wait at least 500 ms between writes.") }
-        try OutputGate.perform { try writeOnce(bytes) }
+        if let lastWrite, ProcessInfo.processInfo.systemUptime - lastWrite < interval { throw AuraError.hid("Rate limited; no report sent.") }
+        try OutputGate.perform(cooldown: interval) { try writeOnce(bytes) }
     }
 
     /// Only this finite diagnostic can use 10 Hz. The ordinary app/CLI keep their 500 ms guard.
@@ -69,7 +72,7 @@ public final class NativeHIDTransport: HIDTransport {
         let opened = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
         guard opened == kIOReturnSuccess else { throw failure("Open", opened) }
         defer { IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone)) }
-        lastWrite = Date()
+        lastWrite = ProcessInfo.processInfo.systemUptime
         let result = bytes.withUnsafeBufferPointer { IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, 0, $0.baseAddress!, $0.count) }
         guard result == kIOReturnSuccess else { throw failure("Output report", result) }
         // No invented acknowledgement parser. OpenRGB ignores the response contents.
