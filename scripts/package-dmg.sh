@@ -10,7 +10,7 @@ ln -s /Applications "$auramac_stage/Applications"
 cp LICENSE THIRD_PARTY_NOTICES.md "$auramac_stage/"
 # Include the exact working source and build scripts, not merely the last Git commit.
 tar -czf "$auramac_stage/AuraMac-0.2.0-Source.tar.gz" \
-    Package.swift Sources Tests scripts docs README.md AGENTS.md DEVELOPMENT.md LICENSE THIRD_PARTY_NOTICES.md .gitignore
+    Package.swift Sources Tests scripts docs README.md AGENTS.md CLAUDE.md HANDOVER.md DEVELOPMENT.md LICENSE THIRD_PARTY_NOTICES.md .gitignore
 cat > "$auramac_stage/Read Me.txt" <<'README'
 AuraMac 0.2.0 — Apple Silicon, macOS 14.2 or later
 Drag AuraMac to Applications, then open it.
