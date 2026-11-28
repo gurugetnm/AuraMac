@@ -5,7 +5,8 @@ import AuraCore
 
 /// Shared by the app and CLI. No device is opened while another operation holds the gate.
 enum OutputGate {
-    static func perform(_ operation: () throws -> Void) throws {
+    static func perform(cooldown: TimeInterval = 0.5, _ operation: () throws -> Void) throws {
+        guard cooldown >= 0.1 else { throw AuraError.unsupported }
         let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AuraMac", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -22,9 +23,9 @@ enum OutputGate {
             throw AuraError.hid("Another lighting operation is active or cooling down. Wait and apply again manually.")
         }
         defer { flock(descriptor, LOCK_UN) }
-        // Keep the gate closed for 500 ms AFTER the operation, including errors.
+        // Keep the gate closed after the operation, including errors. Never exceed 10 Hz.
         // No timestamp survives reboot; the kernel releases the lock on process exit.
-        defer { Thread.sleep(forTimeInterval: 0.5) }
+        defer { Thread.sleep(forTimeInterval: cooldown) }
         try operation()
     }
 }
