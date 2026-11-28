@@ -8,9 +8,9 @@ All V2 features in DEVELOPMENT.md are implemented in source: native SwiftUI work
 
 ## Current status
 
-Feature-complete for V2, **uncommitted** on `main` (last commit `c8e01e1`). Remaining work is physical verification, not new code.
+Feature-complete for V2, committed on `main` as 41 commits after `c8e01e1` (not pushed). Remaining work is physical verification, not new code.
 
-## Modified files (uncommitted)
+## Files changed in V2 (now committed)
 
 Modified: AGENTS.md, DEVELOPMENT.md, Package.swift, README.md, Sources/AuraApp/AuraMacApp.swift, Sources/AuraHID/HIDDevice.swift, Sources/AuraHID/OutputGate.swift, docs/hardware-protocol.md, docs/troubleshooting.md, scripts/build-app.sh, scripts/build.sh, scripts/check-output-gate.sh, scripts/test.sh.
 New: CLAUDE.md, HANDOVER.md, Sources/AuraApp/{AppModel,AudioSyncPage,DesignSystem,LibraryViews,LiveLighting,WorkspaceView}.swift, Sources/AuraAudio/, Sources/AuraAudioBridge/, Sources/AuraCore/{Effects,LightingFrameGate,ProductModels}.swift, Tests/AuraCoreTests/{Audio,Capture,Product}RegressionChecks.swift, Tests/AuraCoreTests/ProductTests.swift, docs/{architecture,audio-sync,compatibility,features}.md, scripts/{check-audio-ring.c,check-audio.sh,check-audio.swift,check-core.sh,check-core.swift,make-icon.swift,package-dmg.sh}.
@@ -43,9 +43,8 @@ New: CLAUDE.md, HANDOVER.md, Sources/AuraApp/{AppModel,AudioSyncPage,DesignSyste
 ## Remaining tasks
 
 1. Physical coverage of the unverified items above, one at a time.
-2. Commit the V2 work once the user approves.
-3. Run XCTest on a machine with full Xcode.
+2. Run XCTest on a machine with full Xcode.
 
 ## Exact next step
 
-Commit V2 (user approval needed), then physically verify the unverified list one at a time, starting with sleep/wake (Settings → turn off on sleep; sleep the Mac, wake, confirm logo state and that Audio Sync did not auto-start). Record each result here and in DEVELOPMENT.md.
+Physically verify the unverified list one at a time, starting with sleep/wake (Settings → turn off on sleep; sleep the Mac, wake, confirm logo state and that Audio Sync did not auto-start). Record each result here and in DEVELOPMENT.md.
